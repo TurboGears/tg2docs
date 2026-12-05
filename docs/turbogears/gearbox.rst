@@ -144,6 +144,23 @@ provides ``model`` only when the application has an importable
 and request hooks. ``tgshell`` itself does not run ``setup-app``, migrations,
 or intentional database writes.
 
+Detecting code running inside ``tgshell``
+--------------------------------------------
+
+``tgshell`` sets the ``TG_TGSHELL`` environment variable to ``1`` for the
+duration of the shell session. Imported packages can check it to detect that
+they are running inside a ``tgshell`` instead of a real application server::
+
+    import os
+
+    if os.environ.get("TG_TGSHELL"):
+        # Running inside `gearbox tgshell`, not in a deployed app.
+        ...
+
+This is useful for code that should behave differently in a shell, for
+example a task scheduler that should not start its background thread
+automatically and must be started manually instead.
+
 Inspect locals and make a fake HTTP request
 --------------------------------------------
 
