@@ -1,6 +1,31 @@
 Upgrading Your TurboGears Project
 =================================
 
+From 2.5.1 to 2.5.2
+-------------------
+
+Removed ``?_method`` HTTP Verb Override
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The legacy ``?_method`` HTTP verb override has been removed. Requests that
+carried ``?_method=PUT`` / ``?_method=DELETE`` (or a hidden ``_method`` form
+field) are no longer dispatched as that verb; the real HTTP method sent by
+the client is now used. This affects ``RestController`` dispatch and how
+``@expose`` actions are matched to the request method.
+
+To migrate, replace such forms/requests with real ``PUT``/``DELETE``
+requests, which modern browsers send natively from ``fetch`` or
+``XMLHttpRequest``. If a legacy client truly needs the override, implement
+it explicitly in your application.
+
+The ``RestController`` docstring examples no longer show ``?_method=``, and
+the ``tgext.crud`` forms were updated accordingly
+(TurboGears/tgext.crud#24).
+
+This change also closes a security issue: the method override allowed a
+CSRF-able state change through ``?_method`` (TurboGears/tg2#165).
+
+
 From 2.5.0 to 2.5.1
 -------------------
 
