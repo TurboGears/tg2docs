@@ -49,9 +49,9 @@ condition is met.
 
 If a user is not logged in, or does not have the proper permissions, the
 predicate checker throws a 401 (HTTP Unauthorized) which is caught by the
-:mod:`repoze.who` middleware to display the login page allowing
-the user to login, and redirecting the user back to the proper page when they
-are done.
+authentication layer: the :mod:`repoze.who` challenger displays the login
+page allowing the user to login, and redirects the user back to the proper
+page when they are done.
 
 For example, if you have a predicate which is "grant access to any authenticated
 user", then you can use the following built-in predicate checker::

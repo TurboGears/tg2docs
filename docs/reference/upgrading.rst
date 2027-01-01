@@ -25,6 +25,38 @@ the ``tgext.crud`` forms were updated accordingly
 This change also closes a security issue: the method override allowed a
 CSRF-able state change through ``?_method`` (TurboGears/tg2#165).
 
+repoze.who Authentication is now an Application Wrapper
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Authentication previously ran as a ``repoze.who`` WSGI middleware
+(``PluggableAuthenticationMiddleware``) wrapping the whole TurboGears
+application. It now runs as a TurboGears application wrapper
+(``tg.appwrappers.auth.AuthenticationApplicationWrapper``) inside the
+TurboGears dispatch, the same way sessions and caching already do
+(TurboGears/tg2#156).
+
+All ``sa_auth.*`` configuration options keep working unchanged, and so do
+custom ``repoze.who`` plugins (identifiers, authenticators, challengers and
+metadata providers). Inside controllers and application code the documented
+``repoze.who.*`` environment keys (``repoze.who.identity``,
+``repoze.who.api``, ``repoze.who.plugins``), ``request.identity``,
+``REMOTE_USER`` passthrough and ``auth_force_login`` / ``auth_force_logout``
+behave exactly as before.
+
+The breaking change affects WSGI middleware wrapping the application from
+the outside, such as middleware applied through the ``wrap_app`` argument of
+``make_wsgi_app`` or through the ``before_wsgi_middlewares`` hook.
+Previously the authentication middleware wrapped them, so they could read
+the authenticated identity from the environment; now they run **before**
+authentication takes place and the ``repoze.who.*`` keys are not yet
+populated. Middleware that needs the authenticated user must run inside the
+TurboGears application instead: in a controller, a controller wrapper or an
+application wrapper registered to run after authentication.
+
+``tg.configuration.auth.setup_auth`` is no longer used by TurboGears itself;
+applications calling it directly can keep doing so, but new configuration
+should go through the ``sa_auth.*`` options.
+
 
 From 2.5.0 to 2.5.1
 -------------------

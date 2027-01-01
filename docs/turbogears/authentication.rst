@@ -20,9 +20,12 @@ application-specific object provides an optional ``authenticate`` method.
 How it works in TurboGears
 ==========================
 
-The authentication layer is a WSGI middleware that is able to authenticate
-the user through the method you want (e.g., LDAP or HTTP authentication),
-"remember" the user in future requests and log the user out.
+The authentication layer is a TurboGears application wrapper
+(``tg.appwrappers.auth.AuthenticationApplicationWrapper``) which runs
+:mod:`repoze.who` inside the TurboGears dispatch, the same way sessions
+and caching are handled. It is able to authenticate the user through the
+method you want (e.g., LDAP or HTTP authentication), "remember" the user
+in future requests and log the user out.
 
 You can customize the interaction with the user through four kinds of
 `plugins`, sorted by the order in which they are run on each request:
@@ -77,6 +80,11 @@ accessed using the code below::
 The username will be available in ``identity['repoze.who.userid']``
 (or ``request.identity['repoze.who.userid']``, depending on the method you
 select).
+
+These ``repoze.who.*`` environment keys are populated while the request is
+dispatched by TurboGears, so they are available inside controllers and
+application wrappers, but not inside WSGI middleware wrapping the
+application from the outside.
 
 The FastFormPlugin
 ------------------
